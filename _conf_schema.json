@@ -1,0 +1,74 @@
+{
+  "BDUSS": {
+    "type": "string",
+    "description": "百度账号 BDUSS",
+    "default": "",
+    "secret": true,
+    "obvious_hint": true,
+    "hint": "浏览器登录 tieba.baidu.com 后，从 Cookie 中复制 BDUSS。相当于账号登录凭证，泄露等于账号被登录，请勿发给任何人。"
+  },
+  "STOKEN": {
+    "type": "string",
+    "description": "百度账号 STOKEN",
+    "default": "",
+    "secret": true,
+    "obvious_hint": true,
+    "hint": "同样在 tieba.baidu.com 的 Cookie 中查找 STOKEN。回帖（吧主考核）需要该字段。"
+  },
+  "proxy": {
+    "type": "string",
+    "description": "HTTP 代理（可选）",
+    "default": "",
+    "hint": "形如 http://127.0.0.1:7890。Docker 中的 AstrBot 请填宿主机地址，例如 http://172.18.0.1:7890。留空则直连。"
+  },
+  "sign_enabled": {
+    "type": "bool",
+    "description": "每日自动签到全部关注的贴吧",
+    "default": true
+  },
+  "sign_time": {
+    "type": "string",
+    "description": "每日签到时间（北京时间 HH:MM）",
+    "default": "08:10",
+    "hint": "机器人离线错过时间时，启动后会补签一次。"
+  },
+  "assess_enabled": {
+    "type": "bool",
+    "description": "吧主考核自动保活（定期在管理贴吧回复）",
+    "default": true
+  },
+  "assess_time": {
+    "type": "string",
+    "description": "每日检查考核时间（北京时间 HH:MM）",
+    "default": "09:40",
+    "hint": "每天只检查一次，某个吧到了间隔时间才回复，不会每天都发。"
+  },
+  "assess_interval_days": {
+    "type": "int",
+    "description": "同一贴吧两次回复的最小间隔（天）",
+    "default": 28,
+    "slider": {
+      "min": 7,
+      "max": 60,
+      "step": 1
+    },
+    "hint": "吧主考核周期为 30 天，默认 28 天留出余量。最小 7 天，避免高频回帖触发风控。"
+  },
+  "assess_content": {
+    "type": "text",
+    "description": "默认回复内容",
+    "default": "{date} 吧务组例行巡查，感谢吧友们的支持与配合。",
+    "hint": "可用占位符：{date} 当天日期，{forum} 贴吧名。每个贴吧可以用 /tieba forum content 单独设置。"
+  },
+  "notify_on_success": {
+    "type": "bool",
+    "description": "签到/考核成功时也推送结果",
+    "default": true
+  },
+  "notify_session": {
+    "type": "string",
+    "description": "推送目标会话（留空不推送）",
+    "default": "",
+    "invisible": true
+  }
+}
