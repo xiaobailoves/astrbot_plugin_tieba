@@ -1,1 +1,1 @@
-aiotieba==4.6.4
+aiotieba>=4.8.4,<4.9

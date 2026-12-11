@@ -28,10 +28,9 @@ class FollowForum:
 
 
 class FollowPage(Resp):
-    def __init__(self, objs=(), has_more=False, err=None):
+    def __init__(self, objs=(), err=None):
         super().__init__(err)
         self.objs = list(objs)
-        self.has_more = has_more
 
 
 class Threads(Resp):
@@ -71,12 +70,11 @@ class FakeClient:
         self.sign_forum_calls.append(fname)
         return self.sign_forum_results.get(fname, Resp())
 
-    async def get_self_follow_forums(self, pn=1, rn=200):
+    async def get_self_follow_forums(self):
         self.follow_calls += 1
         if self.follow_err is not None:
             return FollowPage(err=self.follow_err)
-        page = self.follow_pages[pn - 1]
-        return FollowPage(page, has_more=pn < len(self.follow_pages))
+        return FollowPage(self.follow_pages[0])
 
     async def get_threads(self, fname, pn=1, rn=30):
         return self.threads.get(fname, Threads())
@@ -89,6 +87,16 @@ class FakeClient:
 @pytest.fixture(autouse=True)
 def no_delay(monkeypatch):
     monkeypatch.setattr(service, "INDIVIDUAL_SIGN_DELAY", 0)
+
+
+@pytest.fixture(autouse=True)
+def reply_via_fake_client(monkeypatch):
+    """service 通过 src.reply.reply_thread 回帖，测试中改走假客户端。"""
+
+    async def reply_thread(client, fname, tid, content):
+        return await client.add_post(fname, tid, content)
+
+    monkeypatch.setattr(service, "reply_thread", reply_thread)
 
 
 def test_sign_report_verified():

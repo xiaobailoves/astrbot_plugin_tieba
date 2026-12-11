@@ -5,6 +5,7 @@ import asyncio
 from datetime import datetime
 
 from .models import AssessResult, ForumConfig, SignReport
+from .reply import reply_thread
 from .schedule import now_cst
 from .tieba_api import (
     ensure_login,
@@ -111,7 +112,8 @@ async def assess_forum(
         # 用户内容里本来就有花括号时按原文发送，不因为格式化失败而跳过。
         pass
 
-    response = await client.add_post(forum.fname, tid=tid, content=content)
+    # aiotieba 4.8 起移除了 add_post，回帖由 src/reply.py 内置实现。
+    response = await reply_thread(client, forum.fname, tid=tid, content=content)
     if is_error(response):
         return AssessResult(
             forum.fname,

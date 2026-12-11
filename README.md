@@ -1,8 +1,8 @@
 # astrbot_plugin_tieba
 
 ![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30-4B8BBE)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
-![aiotieba](https://img.shields.io/badge/aiotieba-4.6.4-00A1D6)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB)
+![aiotieba](https://img.shields.io/badge/aiotieba-4.8.4-00A1D6)
 
 百度贴吧助手：**每日自动签到全部关注的贴吧** + **吧主考核自动保活**。
 
@@ -30,7 +30,7 @@
 ### 每日签到：全部关注的贴吧
 
 - 调用贴吧的一键签到接口，一次覆盖**所有关注的贴吧**，不需要逐个配置；
-- 签到后重新拉取关注列表，用 `is_signed` 逐个核对；
+- 签到后重新拉取关注列表，用 `is_signed` 逐个核对（受贴吧接口限制，单次最多核对 200 个吧）；
 - 一键签到漏掉的吧自动补签，每次最多 30 个、间隔 1.5 秒，避免高频调用；
 - 当天核对过就记为完成，不会因为插件重载反复签到；
 - 机器人离线错过签到时间时，启动后会自动补签一次。
@@ -78,7 +78,7 @@
 ## 快速开始
 
 1. 把本目录整个放到 AstrBot 的 `data/plugins/astrbot_plugin_tieba`；
-2. 在 WebUI 插件管理页重载插件，等待依赖 `aiotieba==4.6.4` 安装完成；
+2. 在 WebUI 插件管理页重载插件，等待依赖 `aiotieba>=4.8.4,<4.9` 安装完成；
 3. 打开插件配置，填写 `BDUSS` 和 `STOKEN`；
 4. 在聊天里依次执行：
 
@@ -236,7 +236,7 @@ BDUSS 通常是 192 个字符，复制时不要带空格、引号或换行。
 在 AstrBot 容器内手动安装，可加国内镜像：
 
 ```shell
-pip install aiotieba==4.6.4 -i https://pypi.tuna.tsinghua.edu.cn/simple
+pip install "aiotieba>=4.8.4,<4.9" -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ### 命令提示无权限？
@@ -296,13 +296,15 @@ astrbot_plugin_tieba/
 ├── main.py              # AstrBot 插件入口：命令、定时任务、生命周期
 ├── metadata.yaml        # 插件元数据
 ├── _conf_schema.json    # WebUI 配置表单
-├── requirements.txt     # aiotieba==4.6.4
+├── requirements.txt     # aiotieba>=4.8.4,<4.9
 ├── src/
 │   ├── models.py        # ForumConfig / SignReport / AssessResult
 │   ├── schedule.py      # 北京时间、间隔计算
 │   ├── store.py         # KV 状态封装
 │   ├── service.py       # 签到与考核核心逻辑（不依赖 AstrBot）
 │   ├── tieba_api.py     # aiotieba 适配层、错误与风控识别
+│   ├── reply.py         # 回帖实现（aiotieba 4.8 起已移除 add_post）
+│   ├── _protobuf/       # 回帖请求使用的 protobuf 定义
 │   └── formatting.py    # 命令输出文本
 └── tests/               # 单元测试（假客户端，不联网）
 ```
@@ -328,6 +330,13 @@ python -m pytest tests -q
 4. 修改代码后，在 WebUI 插件卡片点「重载插件」即可，不需要重启 AstrBot。
 
 ## 更新日志
+
+### v1.0.1
+
+- 升级 aiotieba 到 4.8.x，兼容 AstrBot 4.30 对 `cryptography==49` 的核心依赖保护，
+  修复插件安装时的 `ResolutionImpossible` 报错；
+- 适配 aiotieba 4.8：关注列表接口不再分页（单次最多下发 200 个吧）；
+- aiotieba 4.8 移除了 `add_post`，回帖改为插件内置实现，吧主考核功能保持不变。
 
 ### v1.0.0
 

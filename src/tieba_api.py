@@ -121,19 +121,16 @@ async def ensure_login(client) -> Exception | None:
     return getattr(info, "err", None)
 
 
-async def fetch_followed_forums(
-    client, max_pages: int = 10
-) -> tuple[list | None, Exception | None]:
-    """分页拉取本账号关注的贴吧；失败返回 (None, err)。"""
-    forums: list = []
-    for page in range(1, max_pages + 1):
-        response = await client.get_self_follow_forums(pn=page, rn=200)
-        if is_error(response):
-            return None, response.err
-        forums.extend(list(getattr(response, "objs", []) or []))
-        if not getattr(response, "has_more", False):
-            break
-    return forums, None
+async def fetch_followed_forums(client) -> tuple[list | None, Exception | None]:
+    """拉取本账号关注的贴吧；失败返回 (None, err)。
+
+    aiotieba 4.8 起该接口不再分页（服务端单次最多下发 200 个吧），
+    所以这里只调用一次。关注数超过 200 时只能核对前 200 个。
+    """
+    response = await client.get_self_follow_forums()
+    if is_error(response):
+        return None, response.err
+    return list(getattr(response, "objs", []) or []), None
 
 
 def select_thread(threads: Any):

@@ -19,10 +19,9 @@ class Resp:
 
 
 class FollowPage(Resp):
-    def __init__(self, objs=(), has_more=False, err=None):
+    def __init__(self, objs=(), err=None):
         super().__init__(err)
         self.objs = list(objs)
-        self.has_more = has_more
 
 
 def test_is_error():
@@ -71,34 +70,24 @@ def test_select_thread_none():
 
 
 class FakeClient:
-    def __init__(self, pages):
-        self.pages = pages
-        self.requested = []
+    def __init__(self, forums):
+        self.forums = forums
+        self.calls = 0
 
-    async def get_self_follow_forums(self, pn=1, rn=200):
-        self.requested.append((pn, rn))
-        if isinstance(self.pages, Exception):
-            return FollowPage(err=self.pages)
-        page = self.pages[pn - 1]
-        return FollowPage(page, has_more=pn < len(self.pages))
+    async def get_self_follow_forums(self):
+        self.calls += 1
+        if isinstance(self.forums, Exception):
+            return FollowPage(err=self.forums)
+        return FollowPage(self.forums)
 
 
 @pytest.mark.asyncio
-async def test_fetch_followed_forums_paginates():
-    client = FakeClient([["a", "b"], ["c"]])
+async def test_fetch_followed_forums():
+    client = FakeClient(["a", "b"])
     forums, err = await tieba_api.fetch_followed_forums(client)
-    assert forums == ["a", "b", "c"]
+    assert forums == ["a", "b"]
     assert err is None
-    assert [p[0] for p in client.requested] == [1, 2]
-
-
-@pytest.mark.asyncio
-async def test_fetch_followed_forums_stops_at_max_pages():
-    client = FakeClient([["a"]] * 5)
-    forums, err = await tieba_api.fetch_followed_forums(client, max_pages=2)
-    assert forums == ["a", "a"]
-    assert err is None
-    assert len(client.requested) == 2
+    assert client.calls == 1
 
 
 @pytest.mark.asyncio
