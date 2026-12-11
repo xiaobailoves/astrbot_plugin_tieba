@@ -121,16 +121,31 @@ def _parse_body(body: bytes) -> None:
         raise TiebaValueError("Need verify code")
 
 
-async def _reply_thread(client: Any, fname: str, tid: int, content: str) -> None:
-    import yarl
+async def _resolve_forum(client: Any, fname: str) -> tuple[int, str]:
+    """获取贴吧的 fid 和服务端规范名。
+
+    用户常把吧名写成“某某吧”，而 ``fnameShareApi``（get_fid）不认这种
+    带“吧”后缀的名字，会返回 fid 0；``get_forum`` 则会自动纠正。
+    """
     from aiotieba.exception import TiebaValueError
 
     fid_response = await client.get_fid(fname)
-    if fid_response.err is not None:
-        raise fid_response.err
-    fid = int(fid_response)
+    if fid_response.err is None and int(fid_response):
+        return int(fid_response), fname
+
+    forum = await client.get_forum(fname)
+    if forum.err is not None:
+        raise forum.err
+    fid = int(getattr(forum, "fid", 0))
     if not fid:
         raise TiebaValueError(f"无法获取贴吧「{fname}」的 fid")
+    return fid, str(getattr(forum, "fname", "") or fname)
+
+
+async def _reply_thread(client: Any, fname: str, tid: int, content: str) -> None:
+    import yarl
+
+    fid, fname = await _resolve_forum(client, fname)
 
     # 与 4.6.4 中 add_post 的初始化顺序保持一致：
     # tbs/zid/client_id/sample_id 都是回帖请求必需的设备参数。

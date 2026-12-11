@@ -1,6 +1,6 @@
 name: astrbot_plugin_tieba
 desc: 百度贴吧每日自动签到（全部关注贴吧）与吧主考核保活
-version: v1.0.1
+version: v1.0.2
 author: Xiaobailoves
 repo: https://github.com/xiaobailoves/astrbot_plugin_tieba
 astrbot_version: ">=4.30,<5"

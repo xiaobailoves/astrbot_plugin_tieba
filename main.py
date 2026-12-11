@@ -51,7 +51,7 @@ class _StarKV:
     PLUGIN_NAME,
     "Xiaobailoves",
     "贴吧每日签到（全部关注贴吧）与吧主考核保活",
-    "1.0.1",
+    "1.0.2",
     "https://github.com/xiaobailoves/astrbot_plugin_tieba",
 )
 class TiebaPlugin(Star):

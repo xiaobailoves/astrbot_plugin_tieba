@@ -331,6 +331,12 @@ python -m pytest tests -q
 
 ## 更新日志
 
+### v1.0.2
+
+- 修复吧名带「吧」后缀时回帖失败（`fid is 0`）的问题：
+  取 fid 失败时改用 `get_forum`，它会返回服务端规范的吧名和正确的 fid；
+- 回帖请求统一使用服务端返回的规范吧名。
+
 ### v1.0.1
 
 - 升级 aiotieba 到 4.8.x，兼容 AstrBot 4.30 对 `cryptography==49` 的核心依赖保护，
